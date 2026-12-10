@@ -34,5 +34,5 @@ Di Claude Desktop, ketik `/tiket` lalu pilih perintahnya dari menu.
 |---|---|
 | `/to-tickets` | Menghapus bagian "Blocked by" berbentuk teks, padahal koordinator membacanya. Pakai `/tiket:rencanakan-tahap`. |
 | `pr` | Format PR-nya tidak memuat `Closes #n`, padahal CI mewajibkannya. Koordinator memakai template PR proyek. |
-| `implement-spec` | Mengerjakan banyak tiket sekaligus. Kit sengaja mengerjakan satu tiket per putaran, supaya `main` bergerak lurus. |
+| `implement-spec` | Mengerjakan banyak tiket sekaligus. Kit sengaja mengerjakan satu tiket di laptop pada satu waktu dan me-merge PR satu per satu, supaya `main` bergerak lurus. Tiket berikutnya baru dimulai selagi CI tiket sebelumnya berjalan. |
 | `/setup-matt-pocock-skills` | Sudah dikerjakan oleh `/tiket:siapkan-proyek`. |

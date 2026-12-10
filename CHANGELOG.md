@@ -2,6 +2,17 @@
 
 All notable changes to the `tiket` plugin. Versions follow `plugins/tiket/.claude-plugin/plugin.json`. Changes to files the kit writes into projects also get a section in `plugins/tiket/MIGRATIONS.md`.
 
+## 1.2.0
+
+One ticket took about 90 minutes from start to merge, and the same commit went through the verify command and the end-to-end tests three times. ADR-0005 records the response.
+
+- **One local check per commit.** The new script `scripts/cek-lokal.sh` runs the verify command and the end-to-end tests, and records a pass for the commit inside the git folder. `cek-lokal.sh --status` reads the record. The implementer's final check is the one that counts: the reviewer and the coordinator read the record and run the checks again only when it does not match the commit, for example after a merge of `main`.
+- **Only the touched tests inside the implementer's loop.** The implementer runs single test files and the end-to-end spec it writes, and the whole suite once at the end. The `nextjs-postgres` profile names the commands under **Single test files**, and the stack contract asks other stacks for the same.
+- **The next ticket starts while CI runs.** When the coordinator can run the CI watch in the background, it starts the next ticket that does not wait for the PR in CI. At most two tickets are in flight, and PRs still merge one at a time. The implementer merges `origin/main` before its final check.
+- **Waits on GitHub** go in front of the write they delay, such as `sleep 30 && gh issue create …`, because Claude Code refuses a `sleep` that runs on its own.
+- No project migration: `kitVersion` stays unchanged.
+- Not yet validated end to end.
+
 ## 1.1.0
 
 GitHub's abuse detection suspended an owner's personal account. Over three days the kit had run in four of the owner's repositories under that account, with about 40 PRs, bursts of new issues and comments for every ticket. ADR-0003 records the response.

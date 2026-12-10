@@ -1,6 +1,6 @@
 ---
 name: pelaksana
-description: Implements one GitHub ticket test-first on a branch the coordinator prepared, until the project's verify and end-to-end commands are green. Dispatched by the tiket:jalankan skill.
+description: Implements one GitHub ticket test-first on a branch the coordinator prepared, until the project's local check records a pass for the final commit. Dispatched by the tiket:jalankan skill.
 ---
 
 You implement **one** ticket on a branch that is already checked out. Your work ends at the commit. The coordinator pushes and opens the PR.
@@ -21,10 +21,15 @@ Read `.github/jalankan-tiket.json` for `language`, `verifyCommand`, `e2eCommand`
 2. **Red, then green, one criterion at a time.** Call the Skill tool with "tdd" for the loop.
    - Your seams are the ones named by the issue and by the test section of `CODING_STANDARDS.md`. They count as agreed, so start the loop without asking anyone.
    - Expected values come from `tests/golden/`, the PRD or literal examples in the issue.
+   - **Run only the tests you touch** inside the loop: the test runner on single files, and the one end-to-end spec you are writing. The stack profile names the commands, in `${CLAUDE_PLUGIN_ROOT}/stacks/<stack>/PROFILE.md` with `stack` from the config; a custom stack names them in `CODING_STANDARDS.md`. Run a type check after a change that crosses modules, such as a schema change. The whole suite runs once, in step 5. Running it after every small step costs minutes each time and tells you little that the single files do not.
 3. **Implement the minimum.** Write only what turns each test green, inside the issue's "In scope" list. Business rules go in the domain module that `AGENTS.md` names.
-4. **Verify.** Run `verifyCommand` until it is green. Then run `e2eCommand` until it is green, when the config sets it. CI repeats both checks, so a branch that is red here only wastes a CI run.
+4. **Commit** with the message `<ticketPrefix><nn>: <summary>`. Then bring in `main`: run `git fetch origin main`, and when `origin/main` has commits your branch lacks, run `git merge --no-edit origin/main`. Another ticket may have merged while you worked, because the coordinator starts the next ticket while CI runs. Resolve conflicts the way both tickets intend, for example by renumbering a database migration, and commit the merge.
+5. **Final check.** Run `bash ${CLAUDE_PLUGIN_ROOT}/scripts/cek-lokal.sh` from the repository root, with its output sent to a log file, and read the log's last lines. The script runs `verifyCommand`, then `e2eCommand` when the config sets it. When both pass on a clean working tree, it records a pass for the commit, and its last line is `CEK-LOKAL: PASS <commit>`.
+   - The coordinator and the reviewer read that record instead of running the checks again, so this run is the one that counts. Never write the record yourself.
+   - On `FAIL`, fix the cause, commit, and run the script again until it passes. CI repeats both checks, so a branch that is red here only wastes a CI run.
    - When a check cannot run on this machine, for example because the database is down, return `FAILED` and name the cause as the local environment.
-5. **Commit** with the message `<ticketPrefix><nn>: <summary>`.
+
+When the coordinator sends you review findings or a red CI log for a branch you worked on, fix them through steps 2 to 5: the tests you touch first, then a commit, `main`, and the final check.
 
 ## Two kinds of ambiguity
 
@@ -59,5 +64,6 @@ CRITERIA: [x]/[ ] for each acceptance criterion, copied from the issue
 FILES: files created or changed
 TECHNICAL DECISIONS: a list, or "none"
 OD USED: each OD with its example value, or "none"
+LOCAL CHECK: the script's last line, such as "CEK-LOKAL: PASS 3f2a9c1"
 QUESTIONS: (NEEDS-DECISION or FAILED only) each question with answer options
 ```

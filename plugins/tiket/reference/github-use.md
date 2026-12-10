@@ -32,7 +32,7 @@ Only one `/tiket:jalankan` runs per agent account at a time, across all reposito
 
 - **Between two writes:** wait at least 10 seconds. Usually other work already fills that time. The wait matters in a loop, such as posting several comments in a row.
 - **Between two new issues:** wait at least 30 seconds.
-- **To wait,** run `sleep <seconds>` as a command of its own.
+- **To wait,** put the wait in front of the write it delays, such as `sleep 30 && gh issue create …`. Claude Code refuses a `sleep` that runs on its own.
 - **Comments:** comment only when the owner must read it, for example to park a ticket, to ask a question or to record a decision. The PR description holds everything else.
 - **Waiting for CI:** use `gh pr checks <pr> --watch --interval 60`, and never check more often.
 - **Waiting for the owner:** when the next step needs the owner, such as a label or an answer, do not wait or poll. Report what the owner must do, then move on or stop.

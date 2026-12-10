@@ -23,17 +23,21 @@ siapkan-proyek → rencanakan-produk → rencanakan-tahap → jalankan ⇄ catat
    - berlabel `ready-for-agent`;
    - tidak berlabel `needs-info`;
    - semua tiket di bagian "Blocked by"-nya sudah tertutup.
-2. **Pelaksana menulis kode, test lebih dulu.** Setiap kriteria penerimaan dikerjakan dalam siklus merah → hijau. Pelaksana berhenti di commit, setelah perintah verify dan test e2e hijau.
+2. **Pelaksana menulis kode, test lebih dulu.** Setiap kriteria penerimaan dikerjakan dalam siklus merah → hijau. Selama bekerja, pelaksana hanya menjalankan test yang disentuhnya. Setelah commit, ia menjalankan perintah verify dan test e2e satu kali untuk seluruh proyek. Bila keduanya hijau, hasilnya tercatat untuk commit itu.
 3. **Peninjau memeriksa dua sumbu.**
    - Spec: apakah ini yang diminta?
    - Standards: apakah ditulis dengan benar?
 
+   Peninjau membaca catatan hasil pemeriksaan pelaksana, jadi tidak menjalankan ulang seluruh test.
+
    Hasilnya `PASS` atau `FIX`. Bila `FIX`, temuan dikirim ke pelaksana. Setelah tiga putaran yang masih `FIX`, tiket diparkir.
-4. **Pemeriksaan lokal, PR, dan CI.** Koordinator menjalankan perintah verify dan test e2e sekali lagi di laptop. Baru setelah keduanya hijau, koordinator push dan membuka PR. Setelah itu CI dicek tiap 60 detik.
+4. **Pemeriksaan lokal, PR, dan CI.** Koordinator memastikan perintah verify dan test e2e sudah hijau di laptop untuk commit yang akan di-push. Bila catatan pelaksana cocok dengan commit itu, pemeriksaan tidak diulang. Bila tidak cocok, misalnya setelah `main` digabungkan, pemeriksaan dijalankan lagi. Setelah itu koordinator push, membuka PR, dan mengecek CI tiap 60 detik.
    - Bila CI merah, pelaksana memperbaikinya, paling banyak dua putaran.
    - Bila yang gagal adalah test yang tidak disentuh perubahan itu, job yang gagal dijalankan ulang sekali dulu.
    - PR yang mengubah berkas terlindungi menunggu label dari Anda. Koordinator tidak ikut menunggu: ia lanjut ke tiket berikutnya, dan putaran berikutnya me-merge PR itu setelah labelnya terpasang.
 5. **Merge, lalu kembali ke langkah 1.**
+
+Selama CI sebuah PR berjalan di GitHub, koordinator sudah mulai mengerjakan tiket berikutnya, asalkan tiket itu tidak menunggu PR tersebut. Paling banyak dua tiket berjalan bersamaan: satu di CI dan satu sedang dikerjakan. PR tetap di-merge satu per satu. Alasannya ada di ADR-0005 kit.
 
 Keadaan pekerjaan tersimpan di GitHub: issue, label, branch, dan PR. Kalau sesi terputus, `/tiket:jalankan` berikutnya melanjutkan dari situ.
 

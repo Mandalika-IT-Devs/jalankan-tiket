@@ -23,6 +23,8 @@ The workflow runs on any stack that provides the seven items below. The `nextjs-
    - `verify`: the verify command, then the end-to-end tests.
 7. **A reproducible local environment**, such as Docker Compose, and a `.env.ci` without real secrets.
 
+The implementer also needs a way to run single test files and a single end-to-end spec, because it runs the whole suite only once per commit. A stack profile names those commands under **Single test files** in its `PROFILE.md`. A project on its own stack names them in `CODING_STANDARDS.md`.
+
 ## Adapting another stack
 
 `/tiket:siapkan-proyek` follows these steps when the owner picks a stack that has no profile:

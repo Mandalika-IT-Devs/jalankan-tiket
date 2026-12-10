@@ -34,5 +34,5 @@ In Claude Desktop, type `/tiket`, then pick the command from the menu.
 |---|---|
 | `/to-tickets` | It removes the "Blocked by" text section, but the coordinator reads that section. Use `/tiket:rencanakan-tahap` instead. |
 | `pr` | Its PR format has no `Closes #n`, but CI requires it. The coordinator uses the project's PR template. |
-| `implement-spec` | It works on many tickets at once. The kit works on one ticket per round on purpose, so that `main` moves forward in a straight line. |
+| `implement-spec` | It works on many tickets at once. The kit works on one ticket at a time on the laptop and merges PRs one by one on purpose, so that `main` moves forward in a straight line. The next ticket starts only while the previous one's CI runs. |
 | `/setup-matt-pocock-skills` | `/tiket:siapkan-proyek` already does this. |

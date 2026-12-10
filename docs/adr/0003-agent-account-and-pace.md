@@ -24,7 +24,7 @@ Large repositories run their automation through bot identities, such as GitHub A
 - It polls CI every 60 seconds, and it never polls while it waits for the owner.
 - It stops the whole run, without retrying, on HTTP 403 or 429, a rate limit or a suspension.
 
-**Nothing is pushed before the local checks pass.** The implementer and the coordinator both run the verify command and the end-to-end tests before every push.
+**Nothing is pushed before the local checks pass.** The implementer and the coordinator both run the verify command and the end-to-end tests before every push. ADR-0005 keeps the rule and runs the checks once per commit: the coordinator reads the implementer's recorded pass instead of repeating it.
 
 **CI stays as it is.** The owner-approved check still fails until the owner adds the label. Nothing points to red runs as the cause: in the affected repository only three PRs ever needed the label, and busy public repositories have red runs every day. With a separate account, a later release can replace the label with a code-owner review where the plan supports it.
 

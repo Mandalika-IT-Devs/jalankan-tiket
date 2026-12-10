@@ -21,6 +21,16 @@ A single Next.js application on PostgreSQL. This is the kit's tested reference p
 | `{{PROJECT_SLUG}}` | the repository name, in lowercase kebab-case |
 | `{{NODE_MAJOR}}` | the major version of the Node.js on the owner's machine (`node --version`) when it is a maintained LTS, 22 or later. When Node.js is missing or older, give the owner the install steps for Node.js 24 LTS and use 24. CI and the implementer then run the same version as the owner's machine. |
 
+## Single test files
+
+The implementer runs only the tests it touches while it works, and the whole suite once at the end (ADR-0005 of the kit). These are the commands for that inner loop:
+
+| What | Command |
+|---|---|
+| Unit and integration tests in some files | `pnpm exec vitest run <file> [<file> …]` |
+| One end-to-end spec | `pnpm exec playwright test <spec>` |
+| Type check, after a change that crosses modules | `pnpm typecheck` |
+
 ## Files to copy
 
 | From | To |
