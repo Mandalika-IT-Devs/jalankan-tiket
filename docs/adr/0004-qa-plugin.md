@@ -109,6 +109,8 @@ Two regression cycles followed, released as 0.1.3 and 0.2.0. They retested nine 
 
 0.3.0 adds the card moves after a retest. The QA engineer asked for them after the second regression, when cards that had passed still sat in the retest list and nobody could tell whose turn it was.
 
+0.4.0 comes from the third regression cycle, the first after a wave of fixes: 300 cases, 33 retests of which two failed for real, and the first card moves. Two of its changes touch the design. A failed test's `error-context.md` held a page snapshot with a password in it, so a reporter now deletes that file: turning off Playwright's page snapshot alone still left the snapshot that an assertion attaches. And retests that only read may run in batches of up to five per pemeriksa, because one pemeriksa per bug took four hours for 33 fixes. A penguji's passing case still never stands in for a retest: the retest follows the bug's own steps, run by someone who did not write the spec.
+
 User-invoked skills cannot invoke each other. `regresi` therefore only opens a cycle that `jalankan-uji` runs, and `siklus` reads the other skills' files and follows them in order.
 
 ### Tools

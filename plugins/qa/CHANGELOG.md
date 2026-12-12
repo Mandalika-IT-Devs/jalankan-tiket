@@ -2,6 +2,28 @@
 
 All notable changes to the `qa` plugin. Versions follow `plugins/qa/.claude-plugin/plugin.json`. ADR-0004 records the design.
 
+## 0.4.0
+
+Fixes from the third regression cycle on a real product: 300 cases, 33 retests with two real failures, and the first card moves. None of them is specific to that product.
+
+- **No password in a failed test's output.** Playwright writes an `error-context.md` for each failed test, with an aria snapshot that shows the value of every field, a password field too. Turning off its page snapshot is not enough, because an assertion such as `toHaveText` attaches its own.
+  - A new reporter, `tests/support/drop-error-context.ts`, deletes the file as soon as the test ends, and the workspace denies reading it.
+  - The penguji reads a failure from the error and the screenshot, and writes a probe when it needs the page.
+  - Check 1 of `/qa:audit-kesiapan` adds the reporter, the deny rule and the file to a workspace made before 0.4.0.
+- **Retests.**
+  - `/qa:jalankan-uji` writes `run/checks.md`, what every pemeriksa of the run follows, and `run/retests.md`, one row per retest with its status. Each pemeriksa writes its report to `run/checks/<id>.md`, so a stopped run continues where it was.
+  - Retests that only read, as the same role on the same page or flow, may go to one pemeriksa as a batch of up to five, each with its own probe, three runs and verdict.
+  - A penguji's passing case never stands in for a retest.
+  - `/qa:regresi` says how long the retests will take.
+- **Regression size.** `/qa:regresi` knows a third kind of change: a small change of behaviour in a shared component that one kind of case covers, such as a form that now skips the browser's own validation. When the selection holds more than about 150 cases, it offers three sizes with their counts. It recommends the smoke area, the cases that changed directly, and every P1 case of the flows whose logic changed.
+- **Slow staging.** Before each dispatch, the coordinator times a page and a script, not only the health endpoint. A navigation that times out is tried once more. After ten minutes of slow staging, the penguji stops and reports the cases left as NOT RUN, to be sent again.
+- **Results kept as they come.** The penguji appends its results to `run/<area>-results.md` after each group of cases, and a candidate's draft to `run/<area>-candidates.md` as soon as its failure repeats. A run that stopped in the middle of an area records those and runs only the rest.
+- **Accounts.** `run/brief.md` names the accounts each kind of test may use, boundary tests included. A spec from an earlier cycle that creates its own account, role or setting is adapted before it runs.
+- **Smaller fixes.**
+  - The logged-in check in `login.ts` matches a name loosely, because accessible names are often what a bug asks to change. Check 8 of the audit compares the login locators with the diff before any login.
+  - Check 6 shows how to tell a client-rendered build from the scripts its HTML loads.
+  - Check 1 looks for a `playwright-report/` folder by listing the product folder, because a command that names it is denied. The QA engineer deletes it.
+
 ## 0.3.0
 
 - **Card moves after a retest.** `/qa:laporkan` proposes moving each retested card along the team's flow, and moves only the cards the QA engineer agrees to:

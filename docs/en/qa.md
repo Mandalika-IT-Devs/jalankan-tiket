@@ -4,7 +4,7 @@ The `qa` plugin is for a QA engineer who tests web apps built by other teams, su
 
 The `tiket` plugin builds a product, while `qa` only tests and reports. `qa` never changes the product's repository or fixes its code.
 
-> **Status: 0.3.0, validated.** All seven commands have run on a real product: one full cycle and two regression cycles, about 1,000 cases, 41 bugs and 9 retests. A long run has also continued in a new session. A few rare paths, such as a failed retest and an urgent bug, are tested with examples only. Moving cards after a retest, added in 0.3.0, has only been tried by hand on that product. The design is in [ADR-0004](../adr/0004-qa-plugin.md).
+> **Status: 0.4.0, validated.** All seven commands have run on a real product: one full cycle and three regression cycles, about 1,300 cases, 48 bugs and 42 retests. Long runs have continued in a new session, two retests have failed for real, and 33 cards have moved after their retest. An urgent bug is still tested with examples only, and the plugin has run on one product so far. The design is in [ADR-0004](../adr/0004-qa-plugin.md).
 
 ## What you need
 
@@ -56,10 +56,12 @@ Write the product's name after the command, such as `/qa:audit-kesiapan toko-buk
 5. **`/qa:rencanakan-uji toko-buku`.** Claude opens a *test cycle* for the version on staging, and writes its test plan in Google Docs.
 6. **`/qa:jalankan-uji toko-buku`.** The smoke test runs first. When it fails, testing stops. After that the `penguji` agent works each area, one at a time. The `pemeriksa` agent repeats every bug candidate on its own. Only a bug that appears in all three of its runs counts as a bug.
    - **Urgent bugs do not wait for the end of the run.** A Critical bug, or a High one that exposes credentials or personal data, loses data or money, or stops testing, is checked again right after its area. Once it is confirmed, you get a short message for the developers at once.
-   - **A long run can outlast one chat session.** Its progress is saved in the cycle folder after every area. When the conversation grows too long, open a new session in the workspace and type `/qa:jalankan-uji toko-buku` again: the run continues where it stopped.
+   - **Retests that only read run in batches** of up to five per check, each with its own three runs and its own verdict. Retests that log in, change data or need another role still run one at a time.
+   - **A long run can outlast one chat session.** Its progress is saved in the cycle folder as it goes, even in the middle of an area. When the conversation grows too long, open a new session in the workspace and type `/qa:jalankan-uji toko-buku` again: the run continues where it stopped.
 7. **`/qa:laporkan toko-buku`.** Bug cards land in the "QA – Needs review" list. Review them, then move them to the developers' list. Retested cards are offered a move: a passed one to the next list of the team's flow, such as UAT, and a failed one back to the developers. A card moves only after you agree. Claude also gives you a short message to paste into the team's chat. While a run is still going, the same command only creates the cards of bugs confirmed so far, without a report. That helps with urgent bugs, and with long runs, so developers can start earlier. Type it in a new session when the run's conversation is long.
 8. **When a new release arrives: `/qa:regresi toko-buku`, then `/qa:jalankan-uji` and `/qa:laporkan`.** Or simply `/qa:siklus toko-buku`.
    - Regression picks cases from the feature sections that the code change touches, not from whole areas. Cases that change shared settings on staging are put to you first.
+   - When a release of many small fixes would pull in most cases, you choose between three sizes, each with its count. The recommended one keeps the smoke test, the cases that changed directly, and every P1 case of the flows whose logic changed.
    - Retests come from the retest list on Trello, plus bugs whose number appears in a commit or a branch name. When such a bug's card has not moved, you are asked first.
    - When staging turns out to run another branch, or is redeployed in the middle of a run, Claude stops and asks. Results from two versions are never mixed.
    - A card in the retest list whose fix is not in the version on staging yet is put to you first, not retested blindly. The report names every card in that list that was not retested.
@@ -79,7 +81,7 @@ Write the product's name after the command, such as `/qa:audit-kesiapan toko-buk
 - **The product's repository is read-only.** Claude never pushes, never opens issues, PRs or comments there, and never fixes its code.
 - **Only the hosts you list.** Tests stop before they start when the target is not a host in `allowedHosts`. Production is never listed.
 - **Passwords never pass through Claude.** A Playwright script that reads `.env.local` does the logins. The workspace's permission rules deny Claude reading that file. Screenshots are checked before they are uploaded, and URLs are always printed with their parameter values redacted. When a test account's password ever shows up in a URL, the login stops and you are asked to change that password.
-- **Test output keeps no passwords.** There is no Playwright HTML report, and logins record no trace, video or screenshot, because all of them can keep what a test types. Screenshots cover a shared test account's email and avatar, and real people's data, before they are uploaded.
+- **Test output keeps no passwords.** There is no Playwright HTML report, logins record no trace, video or screenshot, and the page snapshot of a failed test is deleted as soon as the test ends, because all of them can keep what a test types. Screenshots cover a shared test account's email and avatar, and real people's data, before they are uploaded.
 - **Logins are limited.** Each role logs in once at the start of a run. After one HTTP 429 answer (too many attempts), every login pauses for 15 minutes, so other people's accounts on staging are not locked out.
 - **Test data is marked** with `QA-AUTO`. Data that QA did not create is never changed or deleted.
 - **Side effects.** Until it is clear whether staging sends real email, SMS or WhatsApp messages, or takes real payments, every test that triggers them is BLOCKED.

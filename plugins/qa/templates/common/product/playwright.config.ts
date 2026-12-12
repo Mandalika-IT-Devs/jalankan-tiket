@@ -25,10 +25,12 @@ export default defineConfig({
   // Staging is shared with other people, so tests run one at a time.
   workers: 1,
   // No HTML report: it stores every step title, and the title of a fill step holds the typed value, such as a
-  // password in the login setup. The JSON report keeps only test.step titles.
+  // password in the login setup. The JSON report keeps only test.step titles. The last reporter deletes the
+  // error-context.md of failed tests, because its page snapshot shows what a test typed into a field.
   reporter: [
     ['list'],
     ['json', { outputFile: 'test-results.json' }],
+    ['./tests/support/drop-error-context.ts'],
   ],
   use: {
     baseURL: product.baseURL,

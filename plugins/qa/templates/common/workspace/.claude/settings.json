@@ -19,6 +19,7 @@
       "Read(./**/.env.local)",
       "Read(./**/.auth/**)",
       "Read(./**/playwright-report/**)",
+      "Read(./**/error-context.md)",
       "Bash(*.env.local*)",
       "Bash(gh issue create *)",
       "Bash(gh issue comment *)",

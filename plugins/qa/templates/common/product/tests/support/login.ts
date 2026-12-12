@@ -31,6 +31,8 @@ const loginPages: Record<string, (page: Page) => LoginPage> = {
     username: {{USERNAME_FIELD}},
     password: {{PASSWORD_FIELD}},
     submit: {{SUBMIT_BUTTON}},
+    // Something only a logged-in user sees. Accessible names are often what a bug asks to change, so match a
+    // name loosely, such as /account menu/i, or pick a sign a fix will not rename, such as a landmark.
     loggedIn: {{LOGGED_IN_CHECK}},
   }),
 };

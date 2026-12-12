@@ -17,7 +17,7 @@ products/<slug>/
   source/                    read-only clone of the product's repository
   playwright.config.ts
   tests/                     auth setup, suites per area, probes (see playwright.md)
-  tests/support/             session.ts (saved sessions per role), login.ts (the login steps) and redact.ts (URLs without secrets)
+  tests/support/             session.ts (saved sessions per role), login.ts (the login steps), redact.ts (URLs without secrets) and drop-error-context.ts (no page snapshots of failed tests)
   readiness.md               the latest readiness audit
   requirements.md            requirements with IDs, and the traceability matrix
   questions.md               questions for the product team
@@ -30,6 +30,10 @@ products/<slug>/
     exploratory/<charter>.md exploratory logs
     run/brief.md             what every agent of the run needs: the QA engineer's decisions and permissions, data, rate limits
     run/candidates.md        bug candidates and their status with the pemeriksa
+    run/<area>-results.md    a penguji's results so far, and run/<area>-candidates.md its drafts
+    run/checks.md            what every pemeriksa of the run follows
+    run/retests.md           one row per retest, with its status
+    run/checks/<id>.md       each pemeriksa's report
     run/handoff.md           where the run stands, so that a new session can continue it
     evidence/                screenshots and videos, never committed
 ```
