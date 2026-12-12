@@ -26,7 +26,7 @@ Read these first, and follow them throughout:
 - Run from the workspace root. Read `language` from `qa-workspace.json`; every message and file uses it.
 - Pick the product as `/qa:audit-kesiapan` does.
 - Pick the newest cycle in `products/<slug>/cycles/` whose `status` is `planned`, `running` or `executed`. When there is none, stop and point to `/qa:rencanakan-uji <slug>`, or `/qa:regresi <slug>` after a release.
-- **A run that stopped.** When the cycle is `running` and `cycles/<cycle>/run/handoff.md` exists, continue that run instead of starting over. Read `run/handoff.md`, `run/brief.md`, `run/candidates.md` and `results.json`. Skip the areas and the verdicts that are done. In step 2, run the `setup` project only for roles whose session has ended. Run the smoke suite of step 3 unless `results.json` shows it already passed on this version: a run can stop before its smoke suite, for example while it waits for an answer about the build. A `pemeriksa` that stopped before its deciding run is dispatched again from the start, not continued.
+- **A run that stopped.** When the cycle is `running` and `cycles/<cycle>/run/handoff.md` exists, continue that run instead of starting over. Read `run/handoff.md`, `run/brief.md`, `run/candidates.md`, `run/retests.md` and `results.json`. Skip the areas and the verdicts that are done. An area that stopped halfway left its results so far in `run/<area>-results.md` and its drafts in `run/<area>-candidates.md`: record those results, add the drafts to `run/candidates.md`, and dispatch only the cases left. A verdict whose report is in `run/checks/<id>.md` is done too. In step 2, run the `setup` project only for roles whose session has ended. Run the smoke suite of step 3 unless `results.json` shows it already passed on this version: a run can stop before its smoke suite, for example while it waits for an answer about the build. A `pemeriksa` that stopped before its deciding run is dispatched again from the start, not continued.
 - Read the cases and charters in `products/<slug>/cases/`. When `cycle.json` lists `cases`, only those are in the run, as `/qa:regresi` chose them. Then apply the filter.
 - When `cycle.json` lists `retest`, those bugs are retested in step 5.
 
@@ -42,6 +42,8 @@ Write `cycles/<cycle>/run/brief.md`: what every `penguji` and `pemeriksa` of thi
 - **The version under test,** and how to read it from staging. When a health endpoint shows an uptime, write the time staging started as a full timestamp with its offset, such as `2026-03-02T13:42:25+07:00`. A time of day alone breaks after midnight.
 - **The QA engineer's decisions and permissions** for this run. When a decision leaves out a P1 case, warn at once that a P1 case NOT RUN makes the report NO-GO, and offer to record it as BLOCKED instead, with the precondition that would make it safe and who can provide it.
 - **The data** that may be used or changed, and how to restore it.
+- **The accounts** each kind of test may use, including boundary tests such as a login limit, and the accounts QA created for this run. A spec from an earlier cycle that creates its own account, role or setting is brought in line before it runs.
+- **Slow staging:** a navigation that times out is tried once more, with a timeout of at most 60 seconds. When staging stays that slow or unreachable for more than ten minutes, the agent stops and reports the cases left as NOT RUN with the reason, and you dispatch them again once staging recovers.
 - **The rate limits** you know of, and the channels that block cases.
 - **Quotas the agents share,** such as "two sign-up emails for the whole run" or "five chat messages per role". Each quota gets a ledger file in `run/`. An agent writes the request's key to the ledger before it sends the request, so that a retry of the same request does not use up a second unit.
 
@@ -56,6 +58,8 @@ Unless the filter excludes it, dispatch the `penguji` agent for the area `smoke`
 Dispatch the `penguji` agent once per area in the filter, **one area at a time**, because staging is shared. Start with the areas that hold P1 cases.
 
 **Before each dispatch** of a `penguji` or a `pemeriksa`, check the version again, as in step 2.3, with the uptime of a health endpoint where there is one. Staging can be redeployed in the middle of a run, such as an API that restarts with a newer build. Results from two versions do not mix, so stop and ask as step 2.3 does.
+
+Check its speed too: time the base URL and one script that the page loads with `curl -sS -o /dev/null --max-time 60 -w '%{time_total}'`. A health endpoint can answer while pages stall. When a page takes more than about ten seconds, wait a few minutes and check again before you dispatch. Tell the QA engineer when it lasts.
 
 A case that the change put in this run from another area, such as one back-office case about a store page, may join the dispatch of the area that tests the same feature. Write the reason in `run/handoff.md`. One agent for one case costs more than it gives.
 
@@ -92,6 +96,14 @@ When the conversation grows long, finish the current area or verdict, update `ru
 
 ## 5. Confirm the bug candidates, and retest
 
+**Prepare the checks.** Before the first retest or candidate, write these files. They keep every dispatch short, and a stopped run continues where it was.
+- `run/checks.md`: what every `pemeriksa` of this run follows besides its own definition and `run/brief.md`. That covers the version check, the login limits and their ledger, the accounts it may log in or out with, how to restore the data a step changes, and the rules on password fields.
+- `run/retests.md`, when the cycle has retests: one row per retest, in the order they run. Each row has the bug, its file, the fix commit, special notes such as a setting the steps need, and the status: `waiting`, `sent <time>`, then the verdict and the result.
+
+Give each dispatch the paths of these files and of `run/brief.md`, and have the `pemeriksa` write its report to `run/checks/<id>.md`.
+
+**Batches.** A retest goes to its own `pemeriksa` by default. Retests that only read, as the same role on the same page or flow, may go to one `pemeriksa` as a batch of up to five bugs, each with its own probe, its own three runs and its own verdict. A retest that logs in or out, changes data or a setting, or needs another role runs alone. A case the `penguji` ran that links the bug never stands in for its retest, even when it passed: the retest follows the bug's own steps, run by someone who did not write the spec.
+
 **Retests first.** For each bug in `retest`, dispatch the `pemeriksa` agent with the bug file as the candidate. Its verdict means:
 - **NOT REPRODUCED,** with every step followed: the fix holds. The retest is PASS.
 - **NOT REPRODUCED, because the product now prevents a step,** such as a field that stays disabled until the page is ready: when that prevention is what the fix does, the retest is PASS, with the observation. Read the fix's commit to judge it.
@@ -100,10 +112,12 @@ When the conversation grows long, finish the current area or verdict, update `ru
 - **FLAKY,** or steps that could not be followed for another reason: the retest is INCONCLUSIVE, with the reason.
 - **STOPPED:** staging changed version during the check. Nothing is concluded. Ask the QA engineer as step 2.3 does, then run the check again on the version you continue with.
 
+After each verdict, set the bug's row in `run/retests.md`, update `results.json` and `run/handoff.md`, and commit.
+
 **Then the new candidates:**
 
 1. **Merge duplicates first:** candidates in `run/candidates.md` with the same symptom on the same page or endpoint become one candidate that links every case. A candidate that an open question in `questions.md` already describes joins that question instead, without a `pemeriksa`.
-2. Dispatch the `pemeriksa` agent once per candidate, one at a time, with the path of `run/brief.md`. Candidates that change shared settings, such as a feature switch or a store's opening hours, wait for a time the QA engineer chooses.
+2. Dispatch the `pemeriksa` agent once per candidate, one at a time, with the paths of `run/brief.md` and `run/checks.md`. Candidates that change shared settings, such as a feature switch or a store's opening hours, wait for a time the QA engineer chooses.
 3. Act on its verdict:
    - **CONFIRMED,** with the expected result supported by its source: write `cycles/<cycle>/bugs/BUG-<nnn>.md` from `templates/<language>/cycle/bug.md`. Numbers run across the whole product: take the next one after the highest in any cycle of this product. Set the severity and priority as `bugs.md` describes, each with its reason. The cases it links are FAIL.
    - **CONFIRMED,** but the source does not support the expected result: a question in `questions.md`. The cases are BLOCKED.

@@ -27,6 +27,7 @@ Read these first:
 - `git -C products/<slug>/source log --oneline <old>..<new>` and `git -C products/<slug>/source diff --stat <old>..<new>`.
 - Map every changed file to a **section** of a case file, a `##` heading in `cases/<area>.md`, through the code paths that the requirements and cases cite. One area file can hold several features, and a small change to one of them does not touch the others. An area file without `##` headings counts as one section; recommend adding headings per feature with `/qa:rencanakan-uji`, because such a file pulls in every case.
 - Tell apart **a change of behaviour** from **a cosmetic change in a shared component**, such as a new accessible name in a table's pagination that every list page uses. A change of behaviour touches every section that uses it. A cosmetic change touches only the cases that check that very thing, such as the accessibility case of each page. A change you cannot judge, such as a database migration or a dependency upgrade, counts as a change of behaviour. Find the users of a shared file with `grep` in `source/`.
+- A third kind sits in between: **a small change of behaviour in a shared component that one kind of case covers,** such as a form component that now skips the browser's own validation. It touches the cases of that kind on each page, here the validation cases, not every case of every section that uses the component.
 - **A large diff,** with more than about a hundred changed files outside the tests, does not fit in your own reading. Hand the mapping to a subagent with the case files and the rules above, and have it write `cycles/<cycle>/run/diff-map.md`: every changed file, its sections, and whether the change is behaviour or cosmetic.
 - Note **new behaviour:** new routes, pages, endpoints, fields or statuses that no requirement covers yet.
 - Note **new outward channels and new preconditions:** code that starts sending email, messages or webhooks, such as `git -C products/<slug>/source diff --stat <old>..<new> | grep -iE 'mail|smtp|notif|queue|webhook'`, and changes that make a flow need something tests cannot provide, such as sign-up that now needs a link from an email. Each one is a question for the QA engineer before the run, because it can block many cases at once.
@@ -40,9 +41,15 @@ Read these first:
    - Search the commits between the two versions for bug numbers too: commit messages, merge messages and branch names, such as `hotfix/bug-002-…` or `fix BUG-012`. A bug named there whose card is still elsewhere may be fixed already: ask the QA engineer whether to retest it.
    - The other way round: for each card in the retest list, find its fix with `git -C products/<slug>/source -c gc.auto=0 log --all --oneline -i --grep '<bug number>'`. When the fix exists only on a branch that the new version does not contain yet, the retest would fail for certain. Ask the QA engineer whether to leave it out of this cycle, and name it in the selection.
    - Add the cases each bug links.
+   - Say how long the retests will take: about five minutes each, one at a time. Retests that only read can run in batches, as `/qa:jalankan-uji` describes, which takes less.
 4. **New behaviour:** list it as a gap. Write one exploratory charter per new page or flow in `cases/eksplorasi.md` / `cases/exploratory.md`, with the next free `EX-` number after checking the file for IDs already used, and recommend `/qa:rencanakan-uji <slug>` afterwards to give it requirements and cases.
 5. **Cases whose expected result a new design replaced,** such as a message the product now words on purpose in another way: name them, with the product document or commit that sets the new behaviour. `/qa:jalankan-uji` updates their expected result from that source, and `/qa:rencanakan-uji` rewrites them later.
 6. **Not chosen:** P1 cases of untouched areas are not chosen by default. Name them in the selection, so the QA engineer can add them when the release is risky.
+
+**Size.** A release of many small fixes can touch most sections and pull in most cases. When the selection is more than one long session's work, about 150 cases, offer three sizes in the round of questions, each with its count:
+- (a) the smoke area, the cases whose page or rule changed directly, and every P1 case of the flows whose logic changed, each named with its change, such as a logout that now revokes every token. Recommend this one;
+- (b) everything the rules above chose;
+- (c) the smoke area and the cases that changed directly, nothing more.
 
 ## 4. Open the regression cycle
 
